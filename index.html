@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Tapiz de las Dos Almas · Grecia y Roma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        /* ============================================================
+           ESTILOS DEL JUEGO (COMPLETOS)
+           ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #f5f0e8;
+            background-image: radial-gradient(circle at 10% 20%, #fdfaf3 0%, #e8e0d5 90%);
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border: 4px solid #c9a96e;
+            position: relative;
+            overflow: hidden;
+        }
+        .game-container::before {
+            content: "";
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><path d="M20 20 L80 20 L80 80 L20 80 Z" stroke="%23b08d4b" stroke-width="2" fill="none"/><circle cx="50" cy="50" r="10" stroke="%23b08d4b" stroke-width="1.5" fill="none"/></svg>');
+            pointer-events: none;
+        }
+        .panel { display: none; position: relative; z-index: 2; animation: fadeIn 0.5s ease; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+        h1, h2, h3 { font-family: 'Cinzel', serif; color: #3a2c1b; letter-spacing: 1px; }
+        .gold-text { color: #b08d4b; }
+        .btn {
+            background: #3a2c1b;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: #f5f0e8;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #1f160e;
+            letter-spacing: 1px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #1f160e; background: #4d3b25; }
+        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #1f160e; }
+        .btn-gold { background: #c9a96e; color: #1f160e; box-shadow: 0 4px 0 #8f7642; }
+        .btn-gold:hover { background: #dbb87a; }
+        .btn-test { background: #2d6a9f; color: #fff; box-shadow: 0 4px 0 #1a3f6a; }
+        .btn-test:hover { background: #3a7fbf; }
+        .btn-danger { background: #b13e3e; box-shadow: 0 4px 0 #6f2525; }
+        .btn-danger:hover { background: #c94a4a; }
+        .btn-sm { padding: 6px 16px; font-size: 0.8rem; }
+        .input-field {
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 2px solid #c9a96e;
+            font-size: 1rem;
+            background: #fefcf7;
+            width: 100%;
+            max-width: 300px;
+            font-family: 'Roboto', sans-serif;
+        }
+        .input-field:focus { outline: none; border-color: #8f7642; box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.3); }
+        select.input-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%233a2c1b' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            background-size: 12px;
+        }
+        #panel-inicio { text-align: center; }
+        .inicio-header { display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .inicio-title { font-size: 2.5rem; font-weight: 900; text-shadow: 2px 2px 0 #d4c3a0; }
+        .inicio-sub { font-size: 1.1rem; color: #3a2c1b; max-width: 700px; margin: 10px auto; line-height: 1.6; }
+        .reglas-box {
+            background: rgba(255, 248, 235, 0.7);
+            border: 2px solid #c9a96e;
+            border-radius: 30px;
+            padding: 25px;
+            margin: 25px auto;
+            max-width: 700px;
+            text-align: left;
+        }
+        .reglas-box ul { list-style: none; padding: 0; }
+        .reglas-box li {
+            padding: 8px 0 8px 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="%23c9a96e"/></svg>') left center no-repeat;
+            background-size: 16px;
+            margin-bottom: 4px;
+        }
+        .registro { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 30px 0 20px; }
+        .registro .input-field { max-width: 250px; }
+        .copyright {
+            font-size: 0.8rem;
+            color: #5a4a32;
+            margin-top: 20px;
+            font-style: italic;
+            border-top: 1px solid #c9a96e;
+            padding-top: 15px;
+            opacity: 0.7;
+        }
+        .docente-boton-inicio {
+            margin-top: 10px;
+        }
+        #panel-juego { padding: 10px 0; }
+        .game-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            background: rgba(255, 248, 235, 0.6);
+            padding: 15px 20px;
+            border-radius: 40px;
+            border: 1px solid #c9a96e;
+        }
+        .game-stats { display: flex; gap: 25px; flex-wrap: wrap; font-weight: 700; font-size: 1.1rem; }
+        .game-stats span {
+            background: #3a2c1b;
+            color: #f5f0e8;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+        .game-stats .puntos { background: #b08d4b; color: #1f160e; }
+        .dado-area { display: flex; align-items: center; gap: 15px; }
+        .dado {
+            width: 70px;
+            height: 70px;
+            background: #fefcf7;
+            border-radius: 16px;
+            border: 3px solid #3a2c1b;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 10px;
+            box-shadow: 0 6px 0 #3a2c1b;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .dado:active { transform: scale(0.95); }
+        .dado .punto {
+            background: #3a2c1b;
+            border-radius: 50%;
+            width: 70%;
+            height: 70%;
+            place-self: center;
+            display: none;
+        }
+        .dado .punto.show { display: block; }
+        .btn-tirar { font-size: 1.2rem; padding: 10px 24px; }
+        .tablero {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin: 20px 0;
+            background: #dacbb4;
+            padding: 12px;
+            border-radius: 30px;
+            border: 4px solid #b08d4b;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+            position: relative;
+            min-height: 300px;
+        }
+        .casilla {
+            background: #fdfaf3;
+            border-radius: 10px;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: #3a2c1b;
+            border: 2px solid #c9a96e;
+            transition: 0.3s;
+            position: relative;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .casilla.meta { background: #c9a96e; color: #1f160e; border-color: #8f7642; font-size: 0.7rem; }
+        .casilla.trampa { background: #f5c2c2; border-color: #b13e3e; }
+        .casilla.trampa .icono { font-size: 1.2rem; line-height: 1; }
+        .casilla.premio { background: #b8d9f5; border-color: #2d6a9f; }
+        .casilla.premio .icono { font-size: 1.2rem; line-height: 1; }
+        .casilla.actual {
+            background: #3a2c1b;
+            color: #f5f0e8;
+            border-color: #b08d4b;
+            transform: scale(1.05);
+            box-shadow: 0 0 0 4px #b08d4b, 0 0 20px rgba(201,169,110,0.5);
+            z-index: 2;
+        }
+        .casilla.actual .icono { color: #f5f0e8; }
+        .casilla.superada { opacity: 0.7; filter: grayscale(0.3); }
+        .casilla .num { position: absolute; top: 2px; left: 4px; font-size: 0.45rem; opacity: 0.6; }
+        .casilla .icono { font-size: 1.1rem; z-index: 1; }
+        .ficha {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            background: radial-gradient(circle at 30% 30%, #f5d742, #b08d4b);
+            border-radius: 50%;
+            border: 3px solid #3a2c1b;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            z-index: 5;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            color: #1f160e;
+            font-weight: 900;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.3);
+        }
+        .ficha::after { content: "⚔️"; font-size: 1.2rem; line-height: 1; }
+        .casilla.actual .ficha { display: flex; }
+        .casilla:not(.actual) .ficha { display: none; }
+
+        .pregunta-area {
+            background: #fefcf7;
+            border-radius: 30px;
+            padding: 25px;
+            margin-top: 15px;
+            border: 2px solid #c9a96e;
+            box-shadow: inset 0 0 0 4px #f5f0e8, 0 8px 20px rgba(0,0,0,0.1);
+            min-height: 80px;
+            position: relative;
+        }
+        .pregunta-area .mensaje-espera {
+            color: #5a4a32;
+            font-style: italic;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .popup-overlay.show { display: flex; }
+        .popup-box {
+            background: #fefcf7;
+            border-radius: 40px;
+            padding: 30px 35px;
+            max-width: 650px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 4px solid #c9a96e;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            position: relative;
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .popup-box .timer {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #b13e3e;
+            font-family: 'Cinzel', serif;
+            float: right;
+            margin-left: 15px;
+            background: #fff;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: 2px solid #b13e3e;
+        }
+        .popup-box .pregunta-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            clear: both;
+            color: #1f160e;
+        }
+        .popup-box .opciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .popup-box .opciones button {
+            background: #f5f0e8;
+            border: 2px solid #c9a96e;
+            border-radius: 50px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+            font-weight: 500;
+        }
+        .popup-box .opciones button:hover { background: #dacbb4; transform: scale(1.02); }
+        .popup-box .opciones button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .popup-box .feedback {
+            margin-top: 15px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 10px;
+            border-radius: 20px;
+            clear: both;
+        }
+        .popup-box .feedback.correcto { background: #b8d9b8; color: #1f4a1f; }
+        .popup-box .feedback.incorrecto { background: #f5c2c2; color: #6f2525; }
+        .popup-box .feedback.trampa { background: #f5c2c2; color: #6f2525; }
+        .popup-box .feedback.premio { background: #b8d9f5; color: #1f4a6f; }
+
+        #panel-resultado { text-align: center; }
+        .result-box {
+            background: #fefcf7;
+            border-radius: 40px;
+            padding: 30px;
+            max-width: 600px;
+            margin: 20px auto;
+            border: 3px solid #c9a96e;
+        }
+        .result-box .nota { font-size: 4rem; font-weight: 900; font-family: 'Cinzel', serif; color: #b08d4b; }
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .result-stats div { background: #f5f0e8; padding: 12px 24px; border-radius: 40px; border: 1px solid #c9a96e; }
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .result-actions .btn { min-width: 180px; }
+
+        /* Enlace docente fijo */
+        .docente-link {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            font-size: 0.7rem;
+            color: #8f8a7a;
+            text-decoration: none;
+            background: rgba(255,248,235,0.6);
+            padding: 4px 12px;
+            border-radius: 30px;
+            border: 1px solid #c9a96e;
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 50;
+            font-family: 'Roboto', sans-serif;
+        }
+        .docente-link:hover { background: #c9a96e; color: #1f160e; }
+
+        /* Modal docente */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #f5f0e8;
+            border-radius: 40px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 4px solid #c9a96e;
+        }
+        .close-modal {
+            float: right;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #3a2c1b;
+            line-height: 1;
+        }
+        #panel-docente table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        #panel-docente th, #panel-docente td { border: 1px solid #c9a96e; padding: 8px; text-align: center; font-size: 0.85rem; }
+        #panel-docente th { background: #3a2c1b; color: #f5f0e8; }
+        #panel-docente td .btn-sm { padding: 4px 10px; font-size: 0.7rem; }
+        .docente-controls { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin: 15px 0; }
+
+        @media (max-width: 800px) {
+            .game-container { padding: 15px; }
+            .tablero { gap: 4px; padding: 8px; }
+            .casilla { font-size: 0.55rem; border-radius: 6px; }
+            .casilla .num { font-size: 0.4rem; }
+            .opciones { grid-template-columns: 1fr; }
+            .game-top { flex-direction: column; align-items: stretch; }
+            .dado-area { justify-content: center; }
+            .inicio-title { font-size: 1.8rem; }
+            .popup-box { padding: 20px; }
+            .result-actions .btn { min-width: 140px; }
+            #panel-docente table th, #panel-docente table td { padding: 4px; font-size: 0.7rem; }
+        }
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+        .flex-center { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .badge { display: inline-block; background: #3a2c1b; color: #f5f0e8; padding: 4px 14px; border-radius: 40px; font-size: 0.8rem; }
+        .icono-griego { font-size: 2rem; margin: 0 10px; }
+    </style>
+</head>
+<body>
+    <!-- Enlace fijo a panel docente -->
+    <div class="docente-link" id="docente-link">🔑 Docente</div>
+
+    <div class="game-container" id="app">
+        <!-- PANEL INICIO -->
+        <div id="panel-inicio" class="panel active">
+            <div class="inicio-header">
+                <span class="icono-griego">🏛️</span>
+                <h1 class="inicio-title">El Tapiz de las Dos Almas</h1>
+                <span class="icono-griego">⚔️</span>
+            </div>
+            <p class="inicio-sub" style="font-style:italic; color:#5a4a32;">
+                “¿Hasta qué punto las decisiones políticas que tomamos hoy siguen las reglas que inventaron Grecia y Roma?”
+            </p>
+            <div class="reglas-box">
+                <h3>📜 Reglas del juego</h3>
+                <ul>
+                    <li><strong>Objetivo:</strong> Llegar a la casilla <strong>100</strong> respondiendo preguntas sobre Grecia y Roma.</li>
+                    <li><strong>Dado:</strong> Tira el dado para avanzar. Cada número te mueve esa cantidad de casillas.</li>
+                    <li><strong>Casillas especiales:</strong> <span style="color:#b13e3e;">🔴 Trampa</span> (retrocedes 2 pasos) y <span style="color:#2d6a9f;">🔵 Premio</span> (+10 puntos).</li>
+                    <li><strong>Preguntas:</strong> Al caer en una casilla normal sin superar, debes responder. Si aciertas, <span class="gold-text">la casilla queda superada</span>. Si fallas, <span style="color:#b13e3e;">retrocedes</span> el número del dado.</li>
+                    <li><strong>⏱️ Bonus de tiempo:</strong> Si respondes <strong>en 5 segundos o menos</strong>, ganas +50 puntos extra (además de +50 por acierto). Si fallas, pierdes 50 puntos.</li>
+                    <li><strong>Puntuación:</strong> +50 por acierto, -50 por error, +50 bonus rápido, +10 por premio. Nota final sobre 10.</li>
+                </ul>
+            </div>
+            <div class="registro">
+                <select id="input-curso" class="input-field" style="max-width:200px;">
+                    <option value="1BGU A">1BGU A</option>
+                    <option value="1BGU B">1BGU B</option>
+                    <option value="1BGU C">1BGU C</option>
+                </select>
+                <select id="input-nombre" class="input-field" style="max-width:300px;">
+                    <option value="">-- Selecciona tu nombre --</option>
+                </select>
+                <button class="btn btn-gold" id="btn-comenzar">⚡ Comenzar</button>
+            </div>
+            <div id="mensaje-error" style="color:#b13e3e; font-weight:bold; margin-top:10px;"></div>
+            <!-- Botón panel docente visible -->
+            <div class="docente-boton-inicio">
+                <button class="btn" id="btn-panel-docente-inicio" style="background:#5a4a32; padding:8px 20px; font-size:0.9rem;">👨‍🏫 Panel Docente</button>
+            </div>
+            <div class="copyright">© 2026 · Elaborado por Mr. Alberto Ottati R.</div>
+        </div>
+
+        <!-- PANEL JUEGO -->
+        <div id="panel-juego" class="panel">
+            <div class="game-top">
+                <div class="game-stats">
+                    <span>🎯 Casilla: <strong id="casilla-actual">1</strong></span>
+                    <span class="puntos">🏅 Puntos: <strong id="puntos-actual">0</strong></span>
+                    <span>✅ Aciertos: <span id="aciertos">0</span></span>
+                    <span>❌ Errores: <span id="errores">0</span></span>
+                </div>
+                <div class="dado-area">
+                    <div class="dado" id="dado">
+                        <span class="punto"></span><span class="punto"></span><span class="punto"></span>
+                        <span class="punto"></span><span class="punto"></span><span class="punto"></span>
+                        <span class="punto"></span><span class="punto"></span><span class="punto"></span>
+                    </div>
+                    <button class="btn btn-gold btn-tirar" id="btn-tirar">🎲 Tirar</button>
+                </div>
+            </div>
+            <div class="tablero" id="tablero"></div>
+            <div class="pregunta-area" id="pregunta-area">
+                <div id="pregunta-contenido">
+                    <p class="mensaje-espera">Tira el dado para comenzar tu viaje por el Mediterráneo antiguo.</p>
+                </div>
+            </div>
+            <div style="margin-top:10px; text-align:right;">
+                <button class="btn" style="background:#5a4a32; padding:6px 16px; font-size:0.8rem;" id="btn-volver-inicio">🏠 Salir</button>
+            </div>
+        </div>
+
+        <!-- PANEL RESULTADO -->
+        <div id="panel-resultado" class="panel">
+            <h2>🏁 ¡Has llegado a la meta!</h2>
+            <div class="result-box">
+                <div>Tu nota final</div>
+                <div class="nota" id="nota-final">0.0</div>
+                <div style="font-size:1.2rem; margin-top:10px;" id="mensaje-final"></div>
+                <div class="result-stats">
+                    <div>✅ Aciertos: <strong id="r-aciertos">0</strong></div>
+                    <div>❌ Errores: <strong id="r-errores">0</strong></div>
+                    <div>⏱️ Bonos: <strong id="r-bonos">0</strong></div>
+                    <div>🏅 Puntos: <strong id="r-puntos">0</strong></div>
+                </div>
+                <div class="result-actions">
+                    <button class="btn btn-gold" id="btn-descargar-resultados">📥 Descargar resultados (PDF)</button>
+                    <button class="btn" id="btn-reintentar">🔄 Jugar de nuevo</button>
+                </div>
+            </div>
+            <div class="copyright" style="margin-top:20px;">© 2026 · Elaborado por Mr. Alberto Ottati R.</div>
+        </div>
+
+        <!-- POPUP PREGUNTA -->
+        <div class="popup-overlay" id="popup-pregunta">
+            <div class="popup-box">
+                <div class="timer" id="popup-timer">⏱️ 0s</div>
+                <div id="popup-contenido"></div>
+            </div>
+        </div>
+
+        <!-- MODAL DOCENTE -->
+        <div class="modal-overlay" id="modal-docente">
+            <div class="modal-box">
+                <span class="close-modal" id="cerrar-modal">&times;</span>
+                <h2>👨‍🏫 Panel Docente</h2>
+                <p>Ingresa la clave de acceso:</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <input type="password" id="clave-docente" class="input-field" placeholder="Clave" style="max-width:200px;">
+                    <button class="btn btn-gold" id="btn-validar-clave">🔓 Validar</button>
+                </div>
+                <div id="contenido-docente" style="display:none; margin-top:15px;">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                        <span><strong>Total registros:</strong> <span id="total-registros">0</span></span>
+                        <button class="btn" style="background:#2d6a2d;" id="btn-exportar-excel">📊 Exportar a Excel</button>
+                        <button class="btn" style="background:#5a4a32;" id="btn-limpiar-reportes">🗑️ Limpiar</button>
+                    </div>
+                    <div style="margin-top:10px; text-align:center;">
+                        <button class="btn btn-test" id="btn-test-docente">🧪 Prueba de envío</button>
+                    </div>
+                    <div style="overflow-x:auto; margin-top:10px;">
+                        <table id="tabla-reportes">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nombre</th>
+                                    <th>Curso</th>
+                                    <th>Nota</th>
+                                    <th>Aciertos</th>
+                                    <th>Errores</th>
+                                    <th>Puntos</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpo-reportes"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <p id="msg-clave" style="color:#b13e3e; margin-top:10px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // LISTAS DE ESTUDIANTES
+        // ============================================================
+        const ESTUDIANTES = {
+            '1BGU A': ['ALBAN ALTAMIRANO, IVANNA','ARTEAGA PLAZA, MARIA EMILIA','BEJAR JIMENEZ, HELENA VICTORIA',
+                'CADENA RUIZ, ABIGAIL','CARDENAS ASTUDILLO, JUAN','CARRILLO PEREZ, MIGUEL',
+                'CASTILLO RAMIREZ, MARCO','CHONG QUI PEÑAFIEL, MARIA EMILIA','DEL SALTO PALACIOS, MARIA DEL MA',
+                'DIAZ VELIZ, EDUARDO','ESTRADA VERA, ARIANA','FARFAN LEON, LUCIANA',
+                'FERNANDEZ GONZABAY, AMANDA','FIALLOS CONSTANTE, BRUNO','GALEFSKI MERINO, ALANIS',
+                'GARATE ANDRADE, MANUEL','LEON HIDALGO, JORGE','MEDINA GOMEZ, NICOLAS',
+                'MEDINA MOREJON, FABIANNA','MOHR MOSCOL, LUCAS','MONCADA TAPIA, PEDRO',
+                'MONTIEL CEDEÑO, RUTH','NAVIA ALCIVAR, MIGUEL','SALAZAR CAMPUZANO, THELMO',
+                'VARGAS CARVAJAL, MATIAS'],
+            '1BGU B': ['CARDENAS VASQUEZ, VALENTINA','DARQUEA GUERRERO, ISABELLA','DVORQUEZ SAMAN, EITAN',
+                'ENCALADA ZAMBRANO, PATRICK','FLORES SANCHEZ, VALENTINA','GARCES CABEZAS, DOMENICA',
+                'GONZALEZ LOPEZ, ISABELLA','GONZALEZ VELASCO, ESTEFANIA','HIDALGO DROUET, SAMANTHA',
+                'HOYOS ESPIN, AMANDA','LABRE GALARZA, RAFAELLA','MOSCOSO MARTINEZ, ALICIA',
+                'MUECKAY SALVATIERRA, LUCAS','NAHT MUÑOZ, DOMENICA','NARANJO OJEDA, MAIHA',
+                'ORTIZ CABRERA , DYLAN','RODRIGUEZ RUIZ, DANNA','SANTA CRUZ CERON, MATTIAS',
+                'SOLORZANO REYES, SEBASTIAN','TAPIA GARZON, ANDRES','VALLEJO HERDOIZA, NICOLAS',
+                'WENDT LANDIVAR, NATHALIE','ZAMBRANO MOREIRA, MARIA VICTORIA','ZAPATIER PEREZ, LEONARDO'],
+            '1BGU C': ['ALAVA PONCE, ISABELLA','ALVARADO CASTRO, RICARDO','BONILLA CHAVARRIA, JUAN DIEGO',
+                'CELLERI RAMIREZ, FELIPE','CHACON REYES, BELEN','CRUZ PINEDA, DOMENICA',
+                'DE LA CUADRA GARCES, EILEEN','ENCALADA ZAMBRANO, SURI','GARCIA VELEZ, GRACE',
+                'GAVILANES MENDEZ, WILSON','GILER CAÑARTE, LUCCIANA','MARTINEZ VELASQUEZ, WLADIMIR',
+                'MORALES FLORES, EMILIO','OLIVEIRA YEPEZ, ELIANE','PALACIOS RECALDE, EDUARDO','QUIMI CEDILLO, KRYSTELL',
+                'REINA SANCHEZ, NISHMA','RIVADENEIRA LUZARDO, AMANDA','RIVERA TINOCO, ALEXA',
+                'TOLEDO CASTILLO, ROBERTO','TRUJILLO HAILLARD, PEPO TIMOTHEE','VELEZ ZAMBRANO, SAMUEL',
+                'VERA GILER, DARMIN','YCAZA MONTJOY, RICARDO']
+        };
+
+        const COMPLETADOS_KEY = 'estudiantesCompletados';
+        function obtenerCompletados() { return JSON.parse(localStorage.getItem(COMPLETADOS_KEY) || '[]'); }
+        function agregarCompletado(nombre) {
+            const completados = obtenerCompletados();
+            if (!completados.includes(nombre)) {
+                completados.push(nombre);
+                localStorage.setItem(COMPLETADOS_KEY, JSON.stringify(completados));
+            }
+        }
+        function estaCompletado(nombre) { return obtenerCompletados().includes(nombre); }
+
+        // ============================================================
+        // BANCO DE PREGUNTAS (100) - OPCIONES EQUILIBRADAS
+        // ============================================================
+        const PREGUNTAS_BASE = [
+            { texto: "¿Cuál era la unidad política básica en Grecia?", opciones: ["Imperio grande", "Ciudad-estado", "República federal", "Monarquía local"], correcta: 1 },
+            { texto: "¿Qué sistema predominó al final de Roma?", opciones: ["Democracia popular", "República senatorial", "Imperio autocrático", "Tiranía militar"], correcta: 2 },
+            { texto: "¿Cómo se llamaba la asamblea en Atenas?", opciones: ["Senado romano", "Ekklesía", "Boulé", "Comicios"], correcta: 1 },
+            { texto: "¿Qué órgano preparaba decretos en Atenas?", opciones: ["Asamblea general", "Consejo de 500", "Senado patricio", "Magistrados anuales"], correcta: 1 },
+            { texto: "¿Quiénes ejercían poder ejecutivo en Roma?", opciones: ["Ediles populares", "Cónsules", "Pretores urbanos", "Censores morales"], correcta: 1 },
+            { texto: "¿Qué es la isonomía en Grecia?", opciones: ["Gobierno de sabios", "Igualdad ante la ley", "Ley escrita pública", "Derecho extranjero"], correcta: 1 },
+            { texto: "¿Qué representa el mos maiorum?", opciones: ["Código escrito", "Costumbre ancestral", "Consejo de ancianos", "Tribunal popular"], correcta: 1 },
+            { texto: "¿Qué ley romana hizo pública la justicia?", opciones: ["Código de Justiniano", "Ley de XII Tablas", "Edicto de Milán", "Ley Hortensia"], correcta: 1 },
+            { texto: "¿Quiénes eran los metecos en Atenas?", opciones: ["Ciudadanos plenos", "Esclavos domésticos", "Extranjeros residentes", "Mujeres libres"], correcta: 2 },
+            { texto: "¿Quiénes eran los peregrini en Roma?", opciones: ["Ciudadanos romanos", "Esclavos públicos", "Libres de provincias", "Senadores provinciales"], correcta: 2 },
+            { texto: "¿En qué se basaba la autoridad en Atenas?", opciones: ["Voluntad divina", "Logos y consenso", "Derecho escrito", "Tradición guerrera"], correcta: 1 },
+            { texto: "¿En qué se basaba la autoridad en Roma?", opciones: ["Democracia directa", "Derecho y costumbre", "Carisma del líder", "Asamblea popular"], correcta: 1 },
+            { texto: "¿Qué tipo de democracia existía en Atenas?", opciones: ["Representativa", "Directa", "Parlamentaria", "Presidencialista"], correcta: 1 },
+            { texto: "¿Cómo participaba el pueblo en Roma?", opciones: ["Debatiendo en el Senado", "Votando en comicios", "Eligiendo al emperador", "Alzando la mano"], correcta: 1 },
+            { texto: "¿Qué institución controlaba finanzas en Roma?", opciones: ["La Ekklesía", "El Senado", "Los Cónsules", "Los Comicios"], correcta: 1 },
+            { texto: "¿Cuántos cónsules se elegían cada año?", opciones: ["Uno", "Dos", "Tres", "Cinco"], correcta: 1 },
+            { texto: "¿Qué era el cursus honorum?", opciones: ["Carrera pública", "Tribunal de justicia", "Templo de la fama", "Impuesto de guerra"], correcta: 0 },
+            { texto: "¿Qué requisito era clave para ser ciudadano en Atenas?", opciones: ["Ser propietario", "Nacer de padres atenienses", "Servir en el ejército", "Pagar tributos"], correcta: 1 },
+            { texto: "¿Qué requisito era clave para ser ciudadano romano?", opciones: ["Ser patricio", "Nacer de matrimonio legítimo", "Pagar impuestos", "Ser senador"], correcta: 1 },
+            { texto: "¿Qué grupos quedaban excluidos en Grecia y Roma?", opciones: ["Mujeres y esclavos", "Extranjeros y artistas", "Sacerdotes y campesinos", "Comerciantes y marinos"], correcta: 0 },
+            { texto: "¿Cuál era la diferencia clave en la ciudadanía?", opciones: ["Grecia era más abierta", "Roma asimilaba peregrini", "Ambas eran iguales", "Ninguna permitía extranjeros"], correcta: 1 },
+            { texto: "¿Qué institución griega se elegía por sorteo?", opciones: ["La Ekklesía", "La Boulé", "El Senado", "Los Cónsules"], correcta: 1 },
+            { texto: "¿Qué institución romana era un consejo permanente?", opciones: ["Ekklesía", "Boulé", "Senado", "Comicios"], correcta: 2 },
+            { texto: "¿Qué era el ostracismo en Atenas?", opciones: ["Fiesta religiosa", "Destierro temporal", "Cargo militar", "Impuesto especial"], correcta: 1 },
+            { texto: "¿Qué poder tenía el Senado romano?", opciones: ["Control del erario", "Aprobar leyes", "Elegir emperador", "Comandar ejércitos"], correcta: 0 },
+            { texto: "¿Qué función tenían los comicios en Roma?", opciones: ["Preparar decretos", "Aprobar o rechazar leyes", "Elegir cónsules", "Controlar al Senado"], correcta: 1 },
+            { texto: "¿Qué caracterizaba a la polis griega?", opciones: ["Territorio inmenso", "Territorio acotado", "Gobierno centralizado", "Expansión militar"], correcta: 1 },
+            { texto: "¿Qué caracterizaba al Imperio romano?", opciones: ["Ciudades-estado", "Territorio continental", "Democracia directa", "Gobierno local"], correcta: 1 },
+            { texto: "¿Cómo evolucionó el gobierno en Atenas?", opciones: ["Monarquía→Imperio", "Monarquía→Oligarquía→Democracia", "Democracia→Monarquía", "República→Imperio"], correcta: 1 },
+            { texto: "¿Cómo evolucionó el gobierno en Roma?", opciones: ["Monarquía→República→Imperio", "Democracia→Monarquía", "Oligarquía→Tiranía", "República→Democracia"], correcta: 0 },
+            { texto: "¿Qué es la democracia directa?", opciones: ["Elegir representantes", "Votar en persona", "Obedece a un rey", "Solo votan los ricos"], correcta: 1 },
+            { texto: "¿Qué implica la democracia representativa romana?", opciones: ["Voto directo", "Elección de representantes", "No existe", "Es igual a la directa"], correcta: 1 },
+            { texto: "¿Qué papel tenían los esclavos?", opciones: ["Eran ciudadanos", "Sostenían la economía", "Gobernaban el Estado", "Eran sacerdotes"], correcta: 1 },
+            { texto: "¿Qué papel tenían las mujeres?", opciones: ["Participaban en política", "Ámbito doméstico", "Eran gobernantes", "Eran sacerdotisas"], correcta: 1 },
+            { texto: "¿Qué buscaba la Ley de las XII Tablas?", opciones: ["Democracia universal", "Justicia pública y escrita", "Ampliar ciudadanía", "Crear el Imperio"], correcta: 1 },
+            { texto: "¿Qué buscaba la isonomía en Grecia?", opciones: ["Desigualdad social", "Igualdad jurídica", "Gobierno de sabios", "Expansión territorial"], correcta: 1 },
+            { texto: "¿Cómo votaban los ciudadanos atenienses?", opciones: ["Por sectores", "Alzando la mano", "Con papeletas", "Por representantes"], correcta: 1 },
+            { texto: "¿Qué era el cursus honorum?", opciones: ["Escala de responsabilidades", "Tribunal de justicia", "Templo religioso", "Ley agraria"], correcta: 0 },
+            { texto: "¿Quién era el soberano en el Imperio romano?", opciones: ["El Senado", "El Emperador", "Los Cónsules", "El Pueblo"], correcta: 1 },
+            { texto: "¿Quién gobernaba en la República romana?", opciones: ["El Emperador", "Senado y magistrados", "La Asamblea", "Un Rey"], correcta: 1 },
+            { texto: "¿Qué influyó en la polis griega?", opciones: ["Llanuras fértiles", "Montañas y mar", "Grandes ríos", "Desiertos"], correcta: 1 },
+            { texto: "¿Qué permitió la expansión de Roma?", opciones: ["Montañas infranqueables", "Posición central y vías", "Aislamiento marítimo", "Falta de recursos"], correcta: 1 },
+            { texto: "¿Qué significa la palabra 'polis'?", opciones: ["Imperio", "Ciudad-estado", "República", "Monarquía"], correcta: 1 },
+            { texto: "¿Qué significa 'res publica'?", opciones: ["Cosa del pueblo", "Cosa pública", "Gobierno de uno", "Ciudad sagrada"], correcta: 1 },
+            { texto: "¿Qué es el ius civile en Roma?", opciones: ["Derecho civil", "Ley de Tablas", "Derecho extranjero", "Costumbre ancestral"], correcta: 0 },
+            { texto: "¿Qué era la Ekklesía en Atenas?", opciones: ["Asamblea de ciudadanos", "Consejo de 500", "Senado romano", "Tribunal penal"], correcta: 0 },
+            { texto: "¿Qué era la Boulé en Atenas?", opciones: ["Asamblea popular", "Consejo preparatorio", "Senado romano", "Magistratura"], correcta: 1 },
+            { texto: "¿Qué era el Senado en Roma?", opciones: ["Asamblea popular", "Consejo permanente", "Cargo militar", "Tribunal civil"], correcta: 1 },
+            { texto: "¿Qué relación hay entre geografía y sistema político?", opciones: ["Ciudad pequeña → directa", "Imperio → representativa", "No hay relación", "Ambos son iguales"], correcta: 0 },
+            { texto: "¿Cuál influyó más en el derecho actual?", opciones: ["Grecia", "Roma (derecho codificado)", "Ambas por igual", "Ninguna"], correcta: 1 },
+
+            // 25 comparación
+            { texto: "¿Similitud entre Ekklesía y comicios romanos?", opciones: ["Ambas asambleas populares", "Ambos consejos de ancianos", "Ambos elegían cónsules", "Ambos tribunales"], correcta: 0 },
+            { texto: "¿Diferencia entre Boulé y Senado romano?", opciones: ["Sorteo vs. permanencia", "Permanencia vs. temporalidad", "Ambos iguales", "Boulé no existía"], correcta: 0 },
+            { texto: "¿Elemento común entre democracia ateniense y república romana?", opciones: ["Participación ciudadana", "Monarquía absoluta", "Gobierno de sabios", "Sufragio universal"], correcta: 0 },
+            { texto: "¿Contraste de ciudadanía ateniense vs romana?", opciones: ["Atenas más abierta", "Roma asimilaba peregrini", "Ambas igualmente restrictivas", "Ninguna permitía extranjeros"], correcta: 1 },
+            { texto: "¿Relación territorio y política en Grecia?", opciones: ["Pequeño territorio → democracia directa", "Grande → democracia directa", "No hay relación", "Pequeño → imperio"], correcta: 0 },
+            { texto: "¿Relación territorio y política en Roma?", opciones: ["Grande → centralización", "Pequeño → democracia", "No hay relación", "Grande → democracia directa"], correcta: 0 },
+            { texto: "¿Función principal del Senado vs Boulé?", opciones: ["Senado: finanzas y exterior; Boulé: preparaba decretos", "Ambos preparaban decretos", "Ambos controlaban finanzas", "Senado no existía"], correcta: 0 },
+            { texto: "¿Cómo se elegía la Boulé en Atenas?", opciones: ["Por sorteo anual", "Por herencia", "Por elección popular", "Por designación del rey"], correcta: 0 },
+            { texto: "¿Cómo se elegía a los cónsules en Roma?", opciones: ["Elección anual en comicios", "Por sorteo", "Por herencia", "Por designación del Senado"], correcta: 0 },
+            { texto: "¿Similitud entre metecos y peregrini?", opciones: ["Extranjeros sin plenos derechos", "Ambos ciudadanos", "Ambos esclavos", "Ambos sacerdotes"], correcta: 0 },
+            { texto: "¿Diferencia entre metecos y peregrini?", opciones: ["Metecos no ciudadanos; peregrini asimilables", "Peregrini no ciudadanos; metecos sí", "Ambos ciudadanos", "Ninguna diferencia"], correcta: 0 },
+            { texto: "¿Qué es ostracismo y su relación con la democracia directa?", opciones: ["Destierro votado por asamblea", "Impuesto", "Cargo público", "Ley escrita"], correcta: 0 },
+            { texto: "¿Qué es cursus honorum y qué refleja?", opciones: ["Carrera pública escalonada", "Templo", "Impuesto", "Asamblea"], correcta: 0 },
+            { texto: "¿Fundamento del poder en Atenas?", opciones: ["Logos y consenso", "Fuerza militar", "Tradición religiosa", "Derecho escrito"], correcta: 0 },
+            { texto: "¿Fundamento del poder en Roma?", opciones: ["Derecho y costumbre", "Voluntad divina", "Democracia directa", "Asamblea popular"], correcta: 0 },
+            { texto: "¿Similitud en evolución política?", opciones: ["Ambas de monarquía a formas participativas y luego imperio", "Ambas democracias", "Ambas monarquías", "Sin similitudes"], correcta: 0 },
+            { texto: "¿Diferencia en evolución entre Atenas y Roma?", opciones: ["Atenas a democracia; Roma a república e imperio", "Ambas a democracia", "Ambas a imperio", "Atenas nunca monarquía"], correcta: 0 },
+            { texto: "¿Relación isonomía con democracia ateniense?", opciones: ["Igualdad ante la ley, base democrática", "Opuesto a democracia", "No relacionado", "Cargo público"], correcta: 0 },
+            { texto: "¿Relación mos maiorum con derecho romano?", opciones: ["Costumbre ancestral complementa derecho escrito", "Es ley", "Tribunal", "No relacionado"], correcta: 0 },
+            { texto: "¿Relación geografía Grecia y política?", opciones: ["Relieve montañoso favoreció polis", "Llanuras imperio", "No relación", "Mar centralización"], correcta: 0 },
+            { texto: "¿Relación geografía Roma y política?", opciones: ["Posición central y vías facilitaron imperio", "Montañas aislaron", "No relación", "Mar impidió"], correcta: 0 },
+            { texto: "¿Papel de la Ekklesía en Atenas?", opciones: ["Asamblea para votar leyes", "Consejo de ancianos", "Tribunal", "Ejército"], correcta: 0 },
+            { texto: "¿Papel de los comicios en Roma?", opciones: ["Asambleas para aprobar leyes", "Senado", "Cónsules", "Tribunales"], correcta: 0 },
+            { texto: "¿Similitud entre Boulé y Senado?", opciones: ["Consejos preparaban asuntos", "Asambleas populares", "Elegían reyes", "Tribunales"], correcta: 0 },
+            { texto: "¿Diferencia entre Boulé y Senado?", opciones: ["Boulé: sorteo anual; Senado: permanente", "Boulé: permanente; Senado: anual", "Ambos sorteados", "Ambos permanentes"], correcta: 0 },
+
+            // 25 comprensión
+            { texto: "¿Personaje que representaba a Roma en el diálogo?", opciones: ["Leandro", "Marco", "Mateo", "Tiberio"], correcta: 1 },
+            { texto: "¿Qué civilización defendía la polis?", opciones: ["Roma", "Grecia", "Egipto", "Persia"], correcta: 1 },
+            { texto: "¿Concepto griego como 'igualdad ante la ley'?", opciones: ["Isonomía", "Ostracismo", "Democracia", "Logos"], correcta: 0 },
+            { texto: "¿Ley romana hito de justicia pública?", opciones: ["Ley de XII Tablas", "Código de Justiniano", "Edicto de Milán", "Ley Hortensia"], correcta: 0 },
+            { texto: "¿Cargo romano poder ejecutivo?", opciones: ["Cónsules", "Senadores", "Ediles", "Pretores"], correcta: 0 },
+            { texto: "¿Institución griega elegida por sorteo?", opciones: ["Boulé", "Ekklesía", "Senado", "Comicios"], correcta: 0 },
+            { texto: "¿Extranjeros residentes en Atenas?", opciones: ["Metecos", "Peregrini", "Esclavos", "Ciudadanos"], correcta: 0 },
+            { texto: "¿Término romano para extranjeros sin derechos?", opciones: ["Peregrini", "Metecos", "Patricios", "Plebeyos"], correcta: 0 },
+            { texto: "¿Personaje griego que dialogaba con Marco?", opciones: ["Leandro", "Mateo", "Sócrates", "Pericles"], correcta: 0 },
+            { texto: "¿Tema central del texto?", opciones: ["Comparación de sistemas políticos", "Guerras médicas", "Religión griega", "Arquitectura romana"], correcta: 0 },
+            { texto: "¿Civilización expandida por tres continentes?", opciones: ["Roma", "Grecia", "Egipto", "Cartago"], correcta: 0 },
+            { texto: "¿Tipo de democracia en Atenas según texto?", opciones: ["Directa", "Representativa", "Parlamentaria", "Presidencialista"], correcta: 0 },
+            { texto: "¿Institución romana que controlaba el erario?", opciones: ["Senado", "Cónsules", "Comicios", "Ekklesía"], correcta: 0 },
+            { texto: "¿Significado de 'cursus honorum' en el texto?", opciones: ["Carrera pública obligatoria", "Fiesta religiosa", "Tribunal", "Impuesto"], correcta: 0 },
+            { texto: "¿Qué es el 'mos maiorum' para Marco?", opciones: ["Costumbre ancestral", "Ley escrita", "Consejo de ancianos", "Tribunal"], correcta: 0 },
+            { texto: "¿Quién podía votar en la Ekklesía?", opciones: ["Varón libre y nacido de padres atenienses", "Todos", "Mujeres y esclavos", "Extranjeros"], correcta: 0 },
+            { texto: "¿Qué derecho otorgaba el 'ius civile'?", opciones: ["Votar y comerciar", "Solo votar", "Solo comerciar", "Ninguno"], correcta: 0 },
+            { texto: "¿Estrategia de Roma para mantener unido el imperio?", opciones: ["Asimilar a peregrini", "Excluir extranjeros", "Conquistar sin integrar", "Deportar vencidos"], correcta: 0 },
+            { texto: "¿Crítica de Leandro al imperio de Marco?", opciones: ["La libertad se diluye con el territorio", "Muy pequeño", "Sin ejército", "Demasiado democrático"], correcta: 0 },
+            { texto: "¿Respuesta de Marco y Leandro a Mateo?", opciones: ["Le devuelven la pregunta", "Responden directamente", "No responden", "Se enfadan"], correcta: 0 },
+            { texto: "¿Elemento geográfico que influyó en polis griega?", opciones: ["Montañas y mar Egeo", "Llanuras", "Ríos", "Desiertos"], correcta: 0 },
+            { texto: "¿Elemento geográfico que favoreció expansión romana?", opciones: ["Posición central y vías", "Montañas", "Aislamiento", "Falta de recursos"], correcta: 0 },
+            { texto: "¿Institución romana sin réplica del pueblo?", opciones: ["Comicios", "Senado", "Ekklesía", "Boulé"], correcta: 0 },
+            { texto: "¿Qué es ostracismo según el texto?", opciones: ["Destierro votado por asamblea", "Impuesto", "Fiesta", "Cargo militar"], correcta: 0 },
+            { texto: "¿Diferencia entre metecos y peregrini?", opciones: ["Peregrini asimilables; metecos no", "Metecos asimilables; peregrini no", "Ambos iguales", "Ninguno asimilable"], correcta: 0 }
+        ];
+
+        // Confirmación en dos pasos sin window.confirm (bloqueado en iframes de Moodle/Hyperclass).
+        // Devuelve true solo en el segundo click dentro de la ventana de 6 segundos.
+        function armButton(btn, textoConfirmar) {
+            if (!btn) return true; // sin botón de referencia, no bloquear
+            if (btn.dataset.armed === "1") { btn.dataset.armed = ""; return true; }
+            btn.dataset.armed = "1";
+            btn.dataset.origText = btn.textContent;
+            btn.textContent = textoConfirmar;
+            btn.classList.add("ring-2", "ring-red-300");
+            setTimeout(() => {
+                if (btn.isConnected && btn.dataset.armed === "1") {
+                    btn.dataset.armed = "";
+                    btn.textContent = btn.dataset.origText;
+                    btn.classList.remove("ring-2", "ring-red-300");
+                }
+            }, 6000);
+            return false;
+        }
+
+        function shuffleArray(array) {
+            const arr = array.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        const FORMSPREE_URL = 'https://formspree.io/f/xkodvbyn';
+
+        const TOTAL_CASILLAS = 100;
+        const CASILLAS_TRAMPA = [4,14,24,34,44,54,64,74,84,94];
+        const CASILLAS_PREMIO = [7,17,27,37,47,57,67,77,87,97];
+
+        let estado = {
+            nombre: '', curso: '', posicion: 1,
+            casillasSuperadas: new Array(TOTAL_CASILLAS+1).fill(false),
+            puntos: 0, aciertos: 0, errores: 0, bonosTiempo: 0,
+            partidaTerminada: false, dadoActual: 0, enPregunta: false,
+            cronometro: null, tiempoPregunta: 0, preguntaActualIndex: -1,
+            respuestaBloqueada: false, historial: [], preguntasPartida: [],
+            erroresTransformados: [] // <-- NUEVO: guarda los errores transformados al finalizar
+        };
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const panelInicio = $('panel-inicio'), panelJuego = $('panel-juego'), panelResultado = $('panel-resultado'), modalDocente = $('modal-docente');
+        const inputCurso = $('input-curso'), inputNombre = $('input-nombre'), btnComenzar = $('btn-comenzar'), mensajeError = $('mensaje-error');
+        const tablero = $('tablero'), casillaActual = $('casilla-actual'), puntosActual = $('puntos-actual'), aciertosSpan = $('aciertos'), erroresSpan = $('errores');
+        const btnTirar = $('btn-tirar'), dadoDiv = $('dado'), preguntaContenido = $('pregunta-contenido'), btnVolverInicio = $('btn-volver-inicio');
+        const popupOverlay = $('popup-pregunta'), popupContenido = $('popup-contenido'), popupTimer = $('popup-timer');
+        const notaFinal = $('nota-final'), mensajeFinal = $('mensaje-final'), rAciertos = $('r-aciertos'), rErrores = $('r-errores'), rBonos = $('r-bonos'), rPuntos = $('r-puntos');
+        const btnReintentar = $('btn-reintentar'), btnDescargar = $('btn-descargar-resultados');
+        const docenteLink = $('docente-link'), btnCerrarModal = $('cerrar-modal'), claveDocente = $('clave-docente'), btnValidarClave = $('btn-validar-clave');
+        const contenidoDocente = $('contenido-docente'), cuerpoReportes = $('cuerpo-reportes'), totalRegistros = $('total-registros');
+        const btnExportarExcel = $('btn-exportar-excel'), btnLimpiarReportes = $('btn-limpiar-reportes'), msgClave = $('msg-clave');
+
+        // ============================================================
+        // FUNCIONES DE NOMBRES
+        // ============================================================
+        function actualizarNombres() {
+            const curso = inputCurso.value;
+            const lista = ESTUDIANTES[curso] || [];
+            const completados = obtenerCompletados();
+            inputNombre.innerHTML = '<option value="">-- Selecciona --</option>';
+            lista.forEach(nombre => {
+                const opt = document.createElement('option');
+                opt.value = nombre;
+                opt.textContent = nombre;
+                if (completados.includes(nombre)) {
+                    opt.style.color = '#999';
+                    opt.style.fontStyle = 'italic';
+                    opt.textContent += ' (✅ completado)';
+                }
+                inputNombre.appendChild(opt);
+            });
+            mensajeError.textContent = '';
+        }
+        actualizarNombres();
+        inputCurso.addEventListener('change', actualizarNombres);
+
+        // ============================================================
+        // FUNCIONES DEL JUEGO
+        // ============================================================
+        function mostrarPanel(panel) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            panel.classList.add('active');
+        }
+
+        function tirarDado() { return Math.floor(Math.random() * 6) + 1; }
+
+        function renderDado(valor) {
+            const puntos = dadoDiv.querySelectorAll('.punto');
+            puntos.forEach(p => p.classList.remove('show'));
+            const patrones = {1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+            if (patrones[valor]) patrones[valor].forEach(idx => puntos[idx].classList.add('show'));
+        }
+
+        function actualizarStats() {
+            casillaActual.textContent = estado.posicion;
+            puntosActual.textContent = estado.puntos;
+            aciertosSpan.textContent = estado.aciertos;
+            erroresSpan.textContent = estado.errores;
+        }
+
+        function construirTablero() {
+            tablero.innerHTML = '';
+            for (let i=1; i<=TOTAL_CASILLAS; i++) {
+                const div = document.createElement('div');
+                div.className = 'casilla';
+                div.dataset.idx = i;
+                if (i===TOTAL_CASILLAS) div.classList.add('meta');
+                if (CASILLAS_TRAMPA.includes(i)) div.classList.add('trampa');
+                if (CASILLAS_PREMIO.includes(i)) div.classList.add('premio');
+                const num = document.createElement('span');
+                num.className = 'num';
+                num.textContent = i;
+                div.appendChild(num);
+                const icon = document.createElement('span');
+                icon.className = 'icono';
+                if (CASILLAS_TRAMPA.includes(i)) icon.textContent = '⚠️';
+                else if (CASILLAS_PREMIO.includes(i)) icon.textContent = '⭐';
+                else if (i===TOTAL_CASILLAS) icon.textContent = '🏁';
+                else icon.textContent = '•';
+                div.appendChild(icon);
+                const ficha = document.createElement('div');
+                ficha.className = 'ficha';
+                div.appendChild(ficha);
+                tablero.appendChild(div);
+            }
+            actualizarTablero();
+        }
+
+        function actualizarTablero() {
+            const casillas = tablero.querySelectorAll('.casilla');
+            casillas.forEach((div, idx) => {
+                const num = idx+1;
+                div.classList.remove('actual', 'superada');
+                if (estado.casillasSuperadas[num]) div.classList.add('superada');
+                if (estado.posicion === num) div.classList.add('actual');
+            });
+        }
+
+        function iniciarCronometroPopup() {
+            estado.tiempoPregunta = 0;
+            popupTimer.textContent = '⏱️ 0s';
+            if (estado.cronometro) clearInterval(estado.cronometro);
+            estado.cronometro = setInterval(() => {
+                estado.tiempoPregunta++;
+                popupTimer.textContent = `⏱️ ${estado.tiempoPregunta}s`;
+            }, 1000);
+        }
+
+        function detenerCronometro() {
+            if (estado.cronometro) { clearInterval(estado.cronometro); estado.cronometro = null; }
+        }
+
+        function bloquearRespuesta(bloq) {
+            estado.respuestaBloqueada = bloq;
+            const botones = popupContenido.querySelectorAll('.opciones button');
+            botones.forEach(b => b.disabled = bloq);
+            btnTirar.disabled = bloq ? false : true;
+        }
+
+        function mostrarPopupPregunta(index) {
+            estado.enPregunta = true;
+            estado.preguntaActualIndex = index;
+            const p = estado.preguntasPartida[index % estado.preguntasPartida.length];
+            if (!p) {
+                popupContenido.innerHTML = `<div class="feedback incorrecto">Error: pregunta no encontrada.</div>`;
+                popupOverlay.classList.add('show');
+                return;
+            }
+            let html = `<div class="pregunta-text">${p.texto}</div><div class="opciones">`;
+            p.opciones.forEach((opc, i) => {
+                html += `<button data-idx="${i}" class="opcion-btn">${String.fromCharCode(65+i)}) ${opc}</button>`;
+            });
+            html += `</div><div class="feedback" id="popup-feedback"></div>`;
+            popupContenido.innerHTML = html;
+
+            const btns = popupContenido.querySelectorAll('.opcion-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (estado.respuestaBloqueada || !estado.enPregunta) return;
+                    const idx = parseInt(this.dataset.idx);
+                    responderPreguntaPopup(idx);
+                });
+            });
+
+            popupOverlay.classList.add('show');
+            iniciarCronometroPopup();
+            bloquearRespuesta(false);
+            const fb = document.getElementById('popup-feedback');
+            if (fb) fb.className = 'feedback';
+            popupTimer.style.display = 'inline-block';
+        }
+
+        function responderPreguntaPopup(idxElegida) {
+            if (!estado.enPregunta || estado.respuestaBloqueada) return;
+            estado.enPregunta = false;
+            detenerCronometro();
+            bloquearRespuesta(true);
+            const p = estado.preguntasPartida[estado.preguntaActualIndex % estado.preguntasPartida.length];
+            const correcta = p.correcta;
+            const esCorrecto = (idxElegida === correcta);
+            const tiempo = estado.tiempoPregunta;
+            const bonusTiempo = (tiempo <= 5);
+            let puntosGanados = 0;
+            let fbMsg = '';
+
+            const historialItem = {
+                textoPregunta: p.texto,
+                opciones: p.opciones,
+                opcionElegida: idxElegida,
+                correcta: esCorrecto,
+                respuestaCorrecta: correcta
+            };
+
+            if (esCorrecto) {
+                estado.aciertos++;
+                puntosGanados = 50;
+                if (bonusTiempo) { puntosGanados += 50; estado.bonosTiempo++; fbMsg = '✅ ¡Correcto! +50 pts. ¡Bonus tiempo! +50 extra.'; }
+                else { fbMsg = '✅ ¡Correcto! +50 pts.'; }
+                estado.puntos += puntosGanados;
+                estado.casillasSuperadas[estado.posicion] = true;
+                if (estado.posicion === TOTAL_CASILLAS) {
+                    popupOverlay.classList.remove('show');
+                    terminarPartida();
+                    return;
+                }
+            } else {
+                estado.errores++;
+                puntosGanados = -50;
+                estado.puntos += puntosGanados;
+                const retroceso = estado.dadoActual;
+                fbMsg = `❌ Incorrecto. -50 pts. Retrocedes ${retroceso} casillas.`;
+                let nuevaPos = Math.max(estado.posicion - retroceso, 1);
+                estado.posicion = nuevaPos;
+            }
+            estado.historial.push(historialItem);
+
+            const fb = document.getElementById('popup-feedback');
+            if (fb) { fb.textContent = fbMsg; fb.className = 'feedback ' + (esCorrecto ? 'correcto' : 'incorrecto'); }
+            actualizarStats();
+            actualizarTablero();
+
+            setTimeout(() => {
+                popupOverlay.classList.remove('show');
+                estado.enPregunta = false;
+                bloquearRespuesta(false);
+                btnTirar.disabled = false;
+                if (!estado.partidaTerminada) {
+                    preguntaContenido.innerHTML = `<p class="mensaje-espera">Tira el dado para continuar.</p>`;
+                }
+                actualizarStats();
+                actualizarTablero();
+            }, 1200);
+        }
+
+        function procesarCasillaEspecial() {
+            const pos = estado.posicion;
+            if (pos===0 || pos>TOTAL_CASILLAS) return false;
+            if (estado.casillasSuperadas[pos]) return false;
+
+            if (CASILLAS_TRAMPA.includes(pos)) {
+                estado.casillasSuperadas[pos] = true;
+                let nuevaPos = Math.max(pos-2, 1);
+                estado.posicion = nuevaPos;
+                preguntaContenido.innerHTML = `<div class="feedback trampa">⚠️ ¡Trampa! Retrocedes 2 casillas.</div>`;
+                actualizarStats();
+                actualizarTablero();
+                btnTirar.disabled = true;
+                setTimeout(() => {
+                    if (!estado.partidaTerminada) {
+                        preguntaContenido.innerHTML = `<p class="mensaje-espera">Tira el dado para continuar.</p>`;
+                        btnTirar.disabled = false;
+                    }
+                }, 1500);
+                return true;
+            } else if (CASILLAS_PREMIO.includes(pos)) {
+                estado.casillasSuperadas[pos] = true;
+                estado.puntos += 10;
+                preguntaContenido.innerHTML = `<div class="feedback premio">⭐ ¡Premio! +10 puntos.</div>`;
+                actualizarStats();
+                actualizarTablero();
+                btnTirar.disabled = true;
+                setTimeout(() => {
+                    if (!estado.partidaTerminada) {
+                        preguntaContenido.innerHTML = `<p class="mensaje-espera">Tira el dado para continuar.</p>`;
+                        btnTirar.disabled = false;
+                    }
+                }, 1500);
+                return true;
+            }
+            return false;
+        }
+
+        function enviarResultadosAFormspree() {
+            const datos = {
+                nombre: estado.nombre,
+                curso: estado.curso,
+                nota: parseFloat(notaFinal.textContent),
+                aciertos: estado.aciertos,
+                errores: estado.errores,
+                bonos: estado.bonosTiempo,
+                puntos: estado.puntos,
+                historial_errores: estado.historial.filter(h=>!h.correcta).map(h=>({
+                    pregunta: h.textoPregunta,
+                    tu_respuesta: h.opciones[h.opcionElegida],
+                    respuesta_correcta: h.opciones[h.respuestaCorrecta]
+                }))
+            };
+            fetch(FORMSPREE_URL, { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(datos) })
+            .then(r=>r.ok?console.log('✅ Enviado a Formspree'):console.warn('⚠️ Formspree:', r.status))
+            .catch(e=>console.error('❌ Error al enviar:', e));
+        }
+
+        function ejecutarPrueba() {
+            estado.nombre='TESTER'; estado.curso='1BGU A'; estado.aciertos=12; estado.errores=3; estado.bonosTiempo=2; estado.puntos=1050;
+            estado.historial = [
+                {textoPregunta:'¿Qué era el cursus honorum?', opciones:['Carrera pública','Un templo','Un impuesto','Una fiesta'], opcionElegida:1, correcta:false, respuestaCorrecta:0},
+                {textoPregunta:'¿Cómo se llamaba la asamblea en Atenas?', opciones:['Senado','Ekklesía','Boulé','Comicios'], opcionElegida:0, correcta:false, respuestaCorrecta:1},
+                {textoPregunta:'¿Qué ley romana hizo pública la justicia?', opciones:['Código de Justiniano','Ley de XII Tablas','Edicto de Milán','Ley Hortensia'], opcionElegida:0, correcta:false, respuestaCorrecta:1}
+            ];
+            // Transformar errores para guardar
+            const erroresTransformados = estado.historial.filter(h=>!h.correcta).map(h=>({
+                pregunta: h.textoPregunta,
+                tu_respuesta: h.opciones[h.opcionElegida],
+                respuesta_correcta: h.opciones[h.respuestaCorrecta]
+            }));
+            // Guardar también en estado.erroresTransformados
+            estado.erroresTransformados = erroresTransformados;
+            const total = estado.aciertos+estado.errores;
+            const nota = (estado.aciertos/total)*10;
+            notaFinal.textContent = nota.toFixed(1);
+            guardarReporte(estado.nombre, estado.curso, nota, estado.aciertos, estado.errores, estado.puntos, erroresTransformados);
+            mostrarPanel(panelResultado);
+            rAciertos.textContent=estado.aciertos; rErrores.textContent=estado.errores; rBonos.textContent=estado.bonosTiempo; rPuntos.textContent=estado.puntos;
+            mensajeFinal.textContent = '🧪 Prueba de envío. Resultados simulados.';
+            enviarResultadosAFormspree();
+        }
+
+        function terminarPartida() {
+            estado.partidaTerminada = true;
+            detenerCronometro();
+            bloquearRespuesta(true);
+            btnTirar.disabled = true;
+            const totalRespuestas = estado.aciertos + estado.errores;
+            let nota = 0;
+            if (totalRespuestas > 0) nota = (estado.aciertos / totalRespuestas) * 10;
+            nota = Math.round(nota * 10) / 10;
+            
+            // Transformar errores al formato esperado y guardarlos en el estado
+            const erroresTransformados = estado.historial.filter(h=>!h.correcta).map(h=>({
+                pregunta: h.textoPregunta,
+                tu_respuesta: h.opciones[h.opcionElegida],
+                respuesta_correcta: h.opciones[h.respuestaCorrecta]
+            }));
+            estado.erroresTransformados = erroresTransformados;
+            
+            guardarReporte(estado.nombre, estado.curso, nota, estado.aciertos, estado.errores, estado.puntos, erroresTransformados);
+            agregarCompletado(estado.nombre);
+            
+            mostrarPanel(panelResultado);
+            notaFinal.textContent = nota.toFixed(1);
+            rAciertos.textContent = estado.aciertos;
+            rErrores.textContent = estado.errores;
+            rBonos.textContent = estado.bonosTiempo;
+            rPuntos.textContent = estado.puntos;
+            if (nota >= 7) mensajeFinal.textContent = '🎉 ¡Excelente! Has dominado el arte de la política antigua.';
+            else if (nota >= 5) mensajeFinal.textContent = '📖 Buen trabajo, pero puedes profundizar más. Revisa el cuadro comparativo.';
+            else mensajeFinal.textContent = '📚 Vuelve a estudiar el contenido y prueba de nuevo. ¡Ánimo!';
+            setTimeout(() => enviarResultadosAFormspree(), 500);
+        }
+
+        // ============================================================
+        // GUARDADO DE REPORTE (con historial de errores transformado)
+        // ============================================================
+        function guardarReporte(nombre, curso, nota, aciertos, errores, puntos, historialErrores) {
+            let reportes = JSON.parse(localStorage.getItem('reportesTapiz') || '[]');
+            reportes.push({
+                nombre, curso, nota, aciertos, errores, puntos,
+                fecha: new Date().toLocaleString(),
+                historialErrores: historialErrores || []  // array de {pregunta, tu_respuesta, respuesta_correcta}
+            });
+            localStorage.setItem('reportesTapiz', JSON.stringify(reportes));
+        }
+
+        function cargarReportes() { return JSON.parse(localStorage.getItem('reportesTapiz') || '[]'); }
+
+        // ============================================================
+        // GENERAR PDF DESDE DATOS (para el panel docente y para el juego)
+        // ============================================================
+        function generarPDFDesdeDatos(nombre, curso, nota, aciertos, errores, puntos, historialErrores) {
+            const total = aciertos + errores;
+            const porcentaje = total > 0 ? Math.round((aciertos / total) * 100) : 0;
+
+            let erroresHTML = '';
+            if (!historialErrores || historialErrores.length === 0) {
+                erroresHTML = '<div style="background:#b8d9b8; padding:15px; border-radius:12px; text-align:center; font-weight:700; color:#1f4a1f;">✅ ¡Felicitaciones! No cometiste ningún error.</div>';
+            } else {
+                let tabla = '<table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:0.9rem;">';
+                tabla += '<thead><tr style="background:#3a2c1b; color:#f5f0e8;">';
+                tabla += '<th style="padding:10px 8px; text-align:left;">#</th>';
+                tabla += '<th style="padding:10px 8px; text-align:left;">Pregunta</th>';
+                tabla += '<th style="padding:10px 8px; text-align:left;">Tu respuesta</th>';
+                tabla += '<th style="padding:10px 8px; text-align:left;">Correcta</th>';
+                tabla += '</tr></thead><tbody>';
+                historialErrores.forEach((item, idx) => {
+                    const bg = idx % 2 === 0 ? '#f5f0e8' : 'transparent';
+                    tabla += `<tr style="background:${bg};">`;
+                    tabla += `<td style="padding:10px 8px; border-bottom:1px solid #dacbb4;">${idx+1}</td>`;
+                    tabla += `<td style="padding:10px 8px; border-bottom:1px solid #dacbb4;">${item.pregunta || 'Pregunta no disponible'}</td>`;
+                    tabla += `<td style="padding:10px 8px; border-bottom:1px solid #dacbb4;">${item.tu_respuesta || 'No disponible'}</td>`;
+                    tabla += `<td style="padding:10px 8px; border-bottom:1px solid #dacbb4;">${item.respuesta_correcta || 'No disponible'}</td>`;
+                    tabla += '</tr>';
+                });
+                tabla += '</tbody></table>';
+                erroresHTML = tabla;
+            }
+
+            const contenidoPDF = `
+            <div style="font-family: 'Roboto', sans-serif; background: #fdfaf3; padding: 30px; color: #3a2c1b; max-width: 800px; margin: 0 auto;">
+                <h1 style="font-family: 'Cinzel', serif; font-size: 1.8rem; color: #3a2c1b; text-align: center; border-bottom: 3px solid #b08d4b; padding-bottom: 15px; margin-bottom: 25px;">
+                    INFORME DE RETROALIMENTACIÓN<br>DESAFÍO "EL TAPIZ DE LAS DOS ALMAS"
+                </h1>
+                <div style="text-align: center; font-size: 1.2rem; color: #5a4a32; margin-bottom: 25px; font-style: italic;">
+                    ADA 1 - UNIDAD 2 - HISTORIA Y CIUDADANÍA
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 30px; background: #f5f0e8; padding: 20px; border-radius: 12px; border: 1px solid #c9a96e; margin-bottom: 25px;">
+                    <span style="font-weight: 700; color: #3a2c1b;">Estudiante:</span>
+                    <span style="font-weight: 400; color: #1f160e;">${nombre}</span>
+                    <span style="font-weight: 700; color: #3a2c1b;">Curso:</span>
+                    <span style="font-weight: 400; color: #1f160e;">${curso}</span>
+                    <span style="font-weight: 700; color: #3a2c1b;">% Aciertos:</span>
+                    <span style="font-weight: 400; color: #1f160e;">${porcentaje}%</span>
+                    <span style="font-weight: 700; color: #3a2c1b;">Puntos obtenidos:</span>
+                    <span style="font-weight: 400; color: #1f160e;">${puntos}</span>
+                    <span style="font-weight: 700; color: #3a2c1b;">Nota (sobre 10):</span>
+                    <span style="font-weight: 400; color: #1f160e;">${nota}</span>
+                </div>
+                <div style="font-family: 'Cinzel', serif; font-size: 1.3rem; color: #3a2c1b; margin: 25px 0 15px 0; border-bottom: 2px solid #c9a96e; padding-bottom: 8px;">
+                    📋 Retroalimentación de errores
+                </div>
+                ${erroresHTML}
+                <div style="margin-top: 30px; text-align: center; font-size: 0.8rem; color: #5a4a32; border-top: 1px solid #c9a96e; padding-top: 15px; font-style: italic;">
+                    Documento generado automáticamente · © 2026 Mr. Alberto Ottati R.
+                </div>
+            </div>
+            `;
+
+            // Mostrar modal con el informe
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.background = 'rgba(0,0,0,0.7)';
+            overlay.style.zIndex = '99999';
+            overlay.style.display = 'flex';
+            overlay.style.justifyContent = 'center';
+            overlay.style.alignItems = 'center';
+            overlay.style.backdropFilter = 'blur(5px)';
+
+            const reportDiv = document.createElement('div');
+            reportDiv.style.background = '#fdfaf3';
+            reportDiv.style.padding = '30px';
+            reportDiv.style.borderRadius = '20px';
+            reportDiv.style.maxWidth = '800px';
+            reportDiv.style.width = '95%';
+            reportDiv.style.maxHeight = '90vh';
+            reportDiv.style.overflowY = 'auto';
+            reportDiv.style.boxShadow = '0 20px 60px rgba(0,0,0,0.5)';
+            reportDiv.style.position = 'relative';
+            reportDiv.style.border = '4px solid #c9a96e';
+            reportDiv.innerHTML = contenidoPDF;
+
+            overlay.appendChild(reportDiv);
+            document.body.appendChild(overlay);
+
+            // Deshabilitar todos los botones de informe (para evitar múltiples clics)
+            const botonesInforme = document.querySelectorAll('.btn-ver-informe');
+            botonesInforme.forEach(b => b.disabled = true);
+
+            html2pdf().from(reportDiv).set({
+                margin: [15, 15],
+                filename: `Informe_Retroalimentacion_Tapiz_${nombre}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true, useCORS: true, logging: false },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).save().then(() => {
+                document.body.removeChild(overlay);
+                botonesInforme.forEach(b => b.disabled = false);
+            }).catch((err) => {
+                console.error('Error al generar PDF:', err);
+                document.body.removeChild(overlay);
+                botonesInforme.forEach(b => b.disabled = false);
+                alert('Error al generar el PDF. Intenta nuevamente.');
+            });
+        }
+
+        // ============================================================
+        // RENDERIZAR REPORTES (con botón "Ver informe")
+        // ============================================================
+        function renderizarReportes() {
+            const reportes = cargarReportes();
+            const tbody = cuerpoReportes;
+            tbody.innerHTML = '';
+            if (reportes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8">No hay reportes.</td></tr>';
+                totalRegistros.textContent = '0';
+                return;
+            }
+            reportes.forEach((r, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${i+1}</td>
+                    <td>${r.nombre || 'Anónimo'}</td>
+                    <td>${r.curso || '-'}</td>
+                    <td>${r.nota.toFixed(1)}</td>
+                    <td>${r.aciertos || 0}</td>
+                    <td>${r.errores || 0}</td>
+                    <td>${r.puntos || 0}</td>
+                    <td>
+                        <button class="btn btn-sm btn-gold btn-ver-informe" data-index="${i}">📄 Ver informe</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            totalRegistros.textContent = reportes.length;
+
+            // Asignar eventos a los botones "Ver informe"
+            document.querySelectorAll('.btn-ver-informe').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.index);
+                    const reportes = cargarReportes();
+                    const r = reportes[idx];
+                    if (r) {
+                        generarPDFDesdeDatos(r.nombre, r.curso, r.nota, r.aciertos, r.errores, r.puntos, r.historialErrores || []);
+                    }
+                });
+            });
+        }
+
+        // ============================================================
+        // GENERACIÓN DE PDF DESDE EL JUEGO (al finalizar)
+        // ============================================================
+        function generarPDF() {
+            if (!estado.nombre || estado.partidaTerminada === false) {
+                alert('No hay datos completos. Debes terminar la partida primero.');
+                return;
+            }
+            // Usar los errores transformados guardados, o fallback al historial
+            let erroresTransformados = estado.erroresTransformados;
+            if (!erroresTransformados || erroresTransformados.length === 0) {
+                erroresTransformados = estado.historial.filter(h=>!h.correcta).map(h=>({
+                    pregunta: h.textoPregunta,
+                    tu_respuesta: h.opciones[h.opcionElegida],
+                    respuesta_correcta: h.opciones[h.respuestaCorrecta]
+                }));
+            }
+            generarPDFDesdeDatos(
+                estado.nombre,
+                estado.curso,
+                parseFloat(notaFinal.textContent),
+                estado.aciertos,
+                estado.errores,
+                estado.puntos,
+                erroresTransformados
+            );
+        }
+
+        // ============================================================
+        // EXPORTAR EXCEL
+        // ============================================================
+        function exportarExcel() {
+            const reportes = cargarReportes();
+            if (reportes.length===0) { alert('No hay datos.'); return; }
+            let csv = 'Nº,Nombre,Curso,Nota (sobre 10),Aciertos,Errores,Puntos,Fecha\n';
+            reportes.forEach((r,i) => {
+                csv += `${i+1},"${r.nombre||''}","${r.curso||''}",${r.nota.toFixed(1)},${r.aciertos||0},${r.errores||0},${r.puntos||0},"${r.fecha||''}"\n`;
+            });
+            const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'reportes_tapiz.csv';
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        function reiniciarJuego() {
+            estado.preguntasPartida = shuffleArray([...PREGUNTAS_BASE]);
+            estado.posicion = 1;
+            estado.casillasSuperadas = new Array(TOTAL_CASILLAS+1).fill(false);
+            estado.puntos = 0; estado.aciertos = 0; estado.errores = 0; estado.bonosTiempo = 0;
+            estado.partidaTerminada = false; estado.enPregunta = false; estado.dadoActual = 0;
+            estado.respuestaBloqueada = false; estado.historial = [];
+            estado.erroresTransformados = []; // limpiar también
+            detenerCronometro();
+            popupTimer.textContent = '⏱️ 0s';
+            popupOverlay.classList.remove('show');
+            preguntaContenido.innerHTML = `<p class="mensaje-espera">Tira el dado para comenzar.</p>`;
+            btnTirar.disabled = false;
+            construirTablero();
+            actualizarStats();
+            actualizarTablero();
+            mostrarPanel(panelJuego);
+            renderDado(1);
+        }
+
+        // ============================================================
+        // EVENTOS
+        // ============================================================
+        btnComenzar.addEventListener('click', function() {
+            const nombre = inputNombre.value;
+            const curso = inputCurso.value;
+            if (!nombre) { mensajeError.textContent = '⚠️ Selecciona tu nombre.'; return; }
+            if (estaCompletado(nombre)) { mensajeError.textContent = '⛔ Ya completaste el desafío.'; return; }
+            mensajeError.textContent = '';
+            estado.nombre = nombre; estado.curso = curso;
+            reiniciarJuego();
+        });
+
+        btnTirar.addEventListener('click', function() {
+            if (estado.enPregunta || estado.partidaTerminada) return;
+            const dado = tirarDado();
+            estado.dadoActual = dado;
+            renderDado(dado);
+            let nuevaPos = Math.min(estado.posicion + dado, TOTAL_CASILLAS);
+            estado.posicion = nuevaPos;
+            actualizarTablero(); actualizarStats();
+
+            if (estado.posicion === TOTAL_CASILLAS) {
+                if (!estado.casillasSuperadas[TOTAL_CASILLAS]) {
+                    const idx = (estado.posicion - 1) % estado.preguntasPartida.length;
+                    mostrarPopupPregunta(idx);
+                    btnTirar.disabled = true;
+                    return;
+                } else { terminarPartida(); return; }
+            }
+
+            const esEspecial = procesarCasillaEspecial();
+            if (esEspecial) return;
+
+            if (!estado.casillasSuperadas[estado.posicion] && estado.posicion > 0) {
+                const idx = (estado.posicion - 1) % estado.preguntasPartida.length;
+                mostrarPopupPregunta(idx);
+                btnTirar.disabled = true;
+            } else {
+                preguntaContenido.innerHTML = `<p class="mensaje-espera">Casilla ${estado.posicion} superada. Tira de nuevo.</p>`;
+                btnTirar.disabled = false;
+            }
+        });
+
+        btnVolverInicio.addEventListener('click', function() {
+            // Sin window.confirm (se bloquea en iframes de Moodle/Hyperclass): doble clic = confirmar.
+            if (!armButton(this, '¿Confirmar salir?')) return;
+            this.textContent = this.dataset.origText;
+            this.classList.remove('ring-2', 'ring-red-300');
+            detenerCronometro(); popupOverlay.classList.remove('show');
+            estado.posicion = 1; estado.casillasSuperadas = new Array(TOTAL_CASILLAS+1).fill(false);
+            estado.puntos = 0; estado.aciertos = 0; estado.errores = 0; estado.bonosTiempo = 0;
+            estado.partidaTerminada = false; estado.enPregunta = false; estado.historial = [];
+            estado.erroresTransformados = [];
+            actualizarStats(); actualizarTablero();
+            mostrarPanel(panelInicio);
+            actualizarNombres();
+        });
+
+        btnReintentar.addEventListener('click', function() {
+            mostrarPanel(panelInicio);
+            actualizarNombres();
+            inputNombre.value = '';
+        });
+
+        btnDescargar.addEventListener('click', generarPDF);
+
+        // ============================================================
+        // PANEL DOCENTE - ABRIR MODAL
+        // ============================================================
+        function abrirPanelDocente() {
+            modalDocente.classList.add('show');
+            contenidoDocente.style.display = 'none';
+            msgClave.textContent = '';
+            claveDocente.value = '';
+        }
+
+        docenteLink.addEventListener('click', abrirPanelDocente);
+        const btnPanelInicio = document.getElementById('btn-panel-docente-inicio');
+        if (btnPanelInicio) {
+            btnPanelInicio.addEventListener('click', abrirPanelDocente);
+        }
+
+        btnCerrarModal.addEventListener('click', function() { modalDocente.classList.remove('show'); });
+        modalDocente.addEventListener('click', function(e) { if (e.target === modalDocente) modalDocente.classList.remove('show'); });
+
+        btnValidarClave.addEventListener('click', function() {
+            const clave = claveDocente.value.trim();
+            if (clave === 'docente2026') {
+                contenidoDocente.style.display = 'block';
+                msgClave.textContent = '';
+                renderizarReportes();
+                const btnTest = document.getElementById('btn-test-docente');
+                if (btnTest) {
+                    btnTest.addEventListener('click', function() {
+                        // Sin window.confirm (se bloquea en iframes de Moodle/Hyperclass): doble clic = confirmar.
+                        if (!armButton(this, '¿Confirmar prueba?')) return;
+                        this.textContent = this.dataset.origText;
+                        this.classList.remove('ring-2', 'ring-red-300');
+                        ejecutarPrueba();
+                    });
+                }
+            } else {
+                msgClave.textContent = '❌ Clave incorrecta.';
+                contenidoDocente.style.display = 'none';
+            }
+        });
+
+        btnExportarExcel.addEventListener('click', exportarExcel);
+        btnLimpiarReportes.addEventListener('click', function() {
+            // Confirmación en dos pasos (sin window.confirm: se bloquea en iframes de Moodle/Hyperclass).
+            if (!armButton(this, '¿Confirmar limpieza TOTAL?')) return;
+            this.textContent = this.dataset.origText;
+            this.classList.remove('ring-2', 'ring-red-300');
+            // Borra TAMBIÉN el candado de "ya completaste" para que el alumno pueda rejugar.
+            localStorage.removeItem('reportesTapiz');
+            localStorage.removeItem('estudiantesCompletados');
+            renderizarReportes();
+            actualizarNombres(); // refresca el selector del panel alumno (quita el "(✅ completado)")
+            showToast('Reportes y registros de completado borrados.');
+        });
+        claveDocente.addEventListener('keydown', e => { if (e.key === 'Enter') btnValidarClave.click(); });
+        inputNombre.addEventListener('change', () => { mensajeError.textContent = ''; });
+
+        // ============================================================
+        // INICIO
+        // ============================================================
+        construirTablero();
+        renderDado(1);
+        estado.posicion = 1;
+        actualizarStats();
+        actualizarTablero();
+        mostrarPanel(panelInicio);
+    </script>
+</body>
+</html>
